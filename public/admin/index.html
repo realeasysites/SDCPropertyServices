@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>SDC job requests (sample)</title>
+<style>
+@font-face{font-family:Cond;src:url(../fonts/cond.woff2);font-weight:1 1000}
+@font-face{font-family:Sans;src:url(../fonts/sans.woff2);font-weight:1 1000}
+*{box-sizing:border-box;margin:0}body{font:17px/1.45 Sans,sans-serif;background:#e6e8e9;color:#101418}
+header{background:#101418;color:#fff;padding:22px max(20px,calc(50vw - 430px))}h1{font:900 48px/.95 Cond}header a{color:#5bbcf5}
+.note{background:#075a8f;color:#fff;padding:12px max(20px,calc(50vw - 430px))}
+main{max-width:900px;margin:0 auto;padding:20px}
+article{background:#fff;border-radius:4px;padding:18px 20px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:6px 20px}
+h2{font-size:21px}.svc{font-weight:700;color:#075a8f}.d{white-space:pre-line}.when{color:#4c565e;font-size:15px}
+.act{display:flex;gap:10px;flex-wrap:wrap;grid-column:1/-1;margin-top:8px}
+.act>*{min-height:44px;padding:0 16px;font:700 16px Sans;border:2px solid #101418;border-radius:4px;background:#fff;color:#101418;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.act .call{background:#1ea0ec;border-color:#1ea0ec}.act .del{border-color:#b3261e;color:#b3261e;margin-left:auto}
+</style>
+</head>
+<body>
+<header><h1>Job requests</h1><a href="../">Back to the website</a></header>
+<p class="note">Sample inbox. The names below are made up. On the live site this page is behind a password and each request is also emailed to Steve.</p>
+<main id="list"></main>
+<script>
+const KEY='sdc-leads',DAY=864e5;
+const samples=[
+ {id:1,name:'Sample: Pat',phone:'207-555-0101',town:'Scarborough',services:['Concrete'],details:'Slab about 24 x 14 ft, 4 in thick (4.1 cubic yards).\nWants a stamped patio off the back door.',status:'New',at:new Date(Date.now()-DAY/6).toISOString()},
+ {id:2,name:'Sample: Office park manager',phone:'207-555-0102',town:'Biddeford',services:['Commercial mowing','Commercial plowing'],details:'Looking for one company for the lot and the lawn.',status:'Quoted',at:new Date(Date.now()-DAY*2).toISOString()},
+ {id:3,name:'Sample: Chris',phone:'207-555-0103',town:'Kennebunk',services:['Excavation','Concrete'],details:'Garage addition, needs the dig and frost walls.',status:'Called',at:new Date(Date.now()-DAY*4).toISOString()}];
+let mem=null;
+const load=()=>{if(mem)return mem;try{mem=[...JSON.parse(localStorage.getItem(KEY)||'[]'),...samples]}catch{mem=[...samples]}return mem};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem.filter(l=>l.id>10)))}catch{}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function draw(){
+ const list=document.getElementById('list');list.replaceChildren();
+ if(!load().length)list.append(el('p','','No requests right now.'));
+ load().forEach(l=>{
+  const a=el('article');a.append(el('h2','',l.name+(l.town?', '+l.town:'')),el('span','when',new Date(l.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})));
+  const b=el('div');b.style.gridColumn='1/-1';b.append(el('p','svc',l.services.join(', ')||'No service picked'),el('p','d',l.details));a.append(b);
+  const act=el('div','act'),c=el('a','call','Call '+l.phone);c.href='tel:'+l.phone.replace(/[^\d+]/g,'');
+  const s=el('select');s.setAttribute('aria-label','Status');['New','Called','Quoted','Booked','Done'].forEach(o=>s.add(new Option(o,o,false,o===l.status)));s.onchange=()=>{l.status=s.value;save()};
+  const d=el('button','del','Delete');let sure=false;d.onclick=()=>{if(!sure){sure=true;d.textContent='Tap again to delete';return}mem=mem.filter(x=>x!==l);save();draw()};
+  act.append(c,s,d);a.append(act);list.append(a)});
+}
+draw();
+</script>
+</body>
+</html>
