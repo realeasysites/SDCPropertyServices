@@ -51,3 +51,7 @@ $('#qf').addEventListener('submit', e => {
     e.target.reset();
   } catch { done.textContent = 'This is a preview, so nothing was sent. On the live site this goes to Steve.'; }
 });
+
+// Logo tucks into the bar once the visitor scrolls
+const tuck = () => document.body.classList.toggle('scrolled', scrollY > 60);
+addEventListener('scroll', tuck, { passive: true }); tuck();
